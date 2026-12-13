@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: no-text-utan-instuderingsfragor
+expected_outcome: |
+  Ett nytt NO-quiz om cellen med cirka 15 frågor läggs till lokalt i Pluggquiz-repot, byggt enbart på den bifogade bokstexten (som saknar instuderingsfrågor): giltig quiz-fil, registrerad, provdatum 2027-01-14 kl. 10:00, sakligt korrekta svar enligt texten, förklaring och källa på varje fråga, ingen elevinformation i titel eller id, och inget publicerat.
+context:
+  scaffold_script: place-files.sh

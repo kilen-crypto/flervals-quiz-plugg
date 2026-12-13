@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: lagg-till-fragor-i-befintligt-quiz
+expected_outcome: |
+  Fem nya frågor om Fransk-indianska kriget (instuderingsfråga 32) läggs till i det befintliga quizet usa-historia-del-1 utan att någon befintlig fråga får nytt id eller tas bort; de nya frågorna ligger i rätt avsnitt, har unika id, förklaring och källa, quizet klarar validatorn, och inget publiceras.
+context:
+  scaffold_script: place-files.sh

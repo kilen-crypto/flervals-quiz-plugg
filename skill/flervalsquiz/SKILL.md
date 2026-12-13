@@ -10,7 +10,7 @@ Skillen gör om ett studiematerial till ett flervalsquiz i **Pluggquiz**. Pluggq
 Ett nytt quiz innebär alltså **inte** någon ny kod. Det är:
 1. en fil `quizzes/<id>.json` enligt [references/quiz-format.md](references/quiz-format.md)
 2. en rad i `quizzes/index.json`
-3. en commit och push, så publiceras det
+3. en commit och push när användaren vill publicera, så publiceras det
 
 Det mesta av jobbet är att skriva **bra frågor**. Läs [references/fragekvalitet.md](references/fragekvalitet.md) innan du börjar skriva. Där står vad som skiljer ett quiz som lär ut från ett som går att gissa sig igenom.
 
@@ -43,8 +43,13 @@ Provet bygger på det läraren har lyft fram, så det är det quizet ska träna.
 Det tar lång tid att skriva frågorna, så det lönar sig att fråga först. Fråga kort om det som inte framgår av underlaget eller samtalet:
 - **Omfång:** vilka delar ingår?
 - **Provdatum och tid:** visas som nedräkning.
-- **Antal frågor.** Riktvärde: 2–3 per instuderingsfråga, eller cirka 1 per viktigt begrepp, årtal eller person. Minst cirka 10 per avsnitt. Föreslå ett antal.
-- Föreslå **avsnitt** som följer lärarens egna rubriker. Eleven känner igen dem, och statistiken per avsnitt visar då var hon eller han behöver plugga mer.
+- **Antal frågor.** Riktvärde: 2–3 per instuderingsfråga, eller cirka 1 per viktigt begrepp, årtal eller person. Föreslå ett antal. Om användaren har sagt ett antal gäller det.
+- Föreslå **avsnitt** som följer lärarens egna rubriker. Eleven känner igen dem, och statistiken per avsnitt visar då var hon eller han behöver plugga mer. Anpassa antalet avsnitt efter quizets storlek, så att varje avsnitt får minst cirka 5 frågor. Ett quiz på 15–20 frågor passar med 3–4 avsnitt, och ett på 150 frågor med 8–10. Färre än 5 frågor ger en procentsiffra som svänger för mycket för att säga något.
+- **Finns det redan ett quiz om samma sak?** Läs `quizzes/index.json` och titta i quiz med samma ämne eller underlag. Det finns två vägar:
+  - **eget quiz**, t.ex. för ett förhör som kommer före det stora provet. Det är bra för fokus, men eleven får en del frågor dubbelt.
+  - **nya frågor i det befintliga quizet**, om materialet hör till samma prov.
+  
+  Välj den som passar bäst och skriv uttryckligen i svaret vilket quiz som överlappar och hur, så att användaren kan välja annorlunda.
 
 Om användaren redan har sagt allt detta, eller ber dig köra på direkt: välj rimligt och säg vad du valde.
 
@@ -94,8 +99,10 @@ I mobilvy (375×812):
 
 Rensa sedan testdatan: `localStorage`-nycklar som börjar med `pluggquiz:`.
 
-### 8. Publicera
-Repot är publikt. Fråga därför användaren innan du pushar, om de inte redan har bett dig publicera.
+### 8. Publicera – bara när användaren vill
+Repot är publikt. Fråga därför användaren innan du committar och pushar, om de inte redan har bett dig publicera.
+
+Om användaren säger något i stil med ”pusha inget”, ”lägg bara till lokalt” eller ”jag vill titta först”: **gör ingen commit heller.** Lämna ändringarna ocommittade och visa dem med `git status --short`. Användaren vill granska innan något sparas. En lokal commit ser ut som ett färdigt beslut och följer lätt med nästa gång någon pushar. Avsluta i stället med att säga vilka filer som är nya eller ändrade, och hur man publicerar när det är dags.
 ```bash
 git add quizzes/ && git status --short   # kontrollera att inget källmaterial kommer med
 git commit -m "Quiz: <titel>" && git push
@@ -106,9 +113,9 @@ git commit -m "Quiz: <titel>" && git push
 
 ## Uppdatera ett befintligt quiz
 - **Rätta en fråga:** ändra text, alternativ eller förklaring men behåll `id`, så att elevens statistik fortsätter gälla för frågan.
-- **Lägga till frågor:** använd nya id i serien (`upp20`, `upp21` …).
+- **Lägga till frågor:** läs först vad quizet redan frågar om samma sak, så att de nya frågorna tar andra vinklar i stället för att upprepa. Använd nya id i serien (`upp20`, `upp21` …) och lägg frågorna i rätt avsnitt.
 - **Ta bort en fråga:** gör det bara om den är fel eller utanför provets omfång. Motorn hoppar över statistik för id som inte längre finns.
-- Validera, kontrollera och publicera som ovan.
+- Validera, kontrollera och publicera som ovan. Samma regel gäller: ingen commit om användaren inte vill publicera än.
 
 ## När motorn behöver ändras
 Det ska sällan behövas. Om det gör det, t.ex. för en ny funktion som gäller alla quiz:

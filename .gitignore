@@ -7,3 +7,6 @@ underlag/
 
 .DS_Store
 .claude/settings.local.json
+
+# Testkörningar av skillen
+skill/flervalsquiz-workspace/

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: lexforhor-pdf-till-quiz
+expected_outcome: |
+  Ett nytt quiz med cirka 20 frågor om bild 99–109 (abolitionisterna till rekonstruktionen) läggs till lokalt i Pluggquiz-repot: en giltig quiz-fil som klarar validatorn, registrerad i quizzes/index.json, med provdatum måndag 14 december 2026, förklaring och källa på varje fråga, rätt svar som inte avslöjas av att vara längst, och inget publicerat.
+context:
+  scaffold_script: place-files.sh
