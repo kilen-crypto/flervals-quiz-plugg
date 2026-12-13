@@ -1,0 +1,9 @@
+# Källmaterial (lärarens filer) – publiceras inte
+amerikas-historia/
+underlag/
+*.pptx
+*.pdf
+*.docx
+
+.DS_Store
+.claude/settings.local.json
