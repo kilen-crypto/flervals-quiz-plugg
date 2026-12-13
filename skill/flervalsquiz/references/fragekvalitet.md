@@ -7,6 +7,14 @@
 - Markera allmän kunskap som inte finns i lärarens material i källan, t.ex. ”(allmän historiekunskap)”.
 - Svåra ämnen (våld, övergrepp, rasism) skrivs sakligt och åldersanpassat, utan detaljer som inte behövs för att förstå.
 
+### När det inte finns några instuderingsfrågor
+Gör en egen lista över vad en lärare rimligen frågar om: rubriker, fetstil, definitioner, årtal, namn, orsaker och följder, och det som upprepas på flera ställen. Täck listan och fördela frågorna efter hur mycket utrymme varje del får i materialet.
+
+### Olika ämnen
+- **Glosor och språk:** fråga åt båda hållen (sv→en och en→sv). Ta felalternativen från samma glosförhör och samma ordklass.
+- **Matte, fysik, kemi:** låt felalternativen vara resultatet av typiska misstag, t.ex. fel tecken, glömd enhet, kvadrat i stället för dubbelt eller fel ordning på räknesätten. Visa uträkningen kort i förklaringen.
+- **Samhällskunskap, historia, religion:** blanda fakta med frågor om begrepp och analysverktyg (perspektiv, orsakstyper, källkritik), eftersom prov ofta frågar ”varför” och inte bara ”vad”.
+
 ## Frågetexten
 - En sak per fråga. Kort och entydig.
 - ”Vilket av följande var INTE …” fungerar ibland. Skriv INTE med versaler.
@@ -28,7 +36,9 @@ Två sätt att rätta:
 - **Förläng ett eller två felalternativ** med rimliga detaljer.
   - ”Sydstatsarméns reträtt” blir ”Nybyggarnas långa vandring över prärien till Kalifornien”.
 
-Mål: rätt svar längst i högst cirka 30 % av frågorna. Validatorn varnar över 40 %.
+Mål: rätt svar längst i högst cirka 30 % av frågorna. Validatorn varnar över 40 %. `--longest` listar de frågor som ska skrivas om först.
+
+Det är lättast att undvika felet redan när frågorna skrivs: formulera felalternativen först i samma längd och form, och skriv sedan rätt svar lika kort.
 
 ## Förklaringen
 - 1–2 meningar som förklarar **varför**, inte bara upprepar svaret.

@@ -1,13 +1,17 @@
 #!/usr/bin/env node
 /*
  * Kvalitetskontroll av en quiz-fil.
- *   node tools/validate-quiz.mjs quizzes/<id>.json
+ *   node tools/validate-quiz.mjs quizzes/<id>.json [--longest]
  * Avslutar med kod 1 om det finns fel (varningar stoppar inte).
+ * --longest listar frågorna där rätt svar är det längsta alternativet,
+ *           sorterade efter hur mycket längre det är – de ska skrivas om först.
  */
 import { readFileSync, existsSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 
-const file = process.argv[2];
+const args = process.argv.slice(2);
+const listLongest = args.includes('--longest');
+const file = args.find((a) => !a.startsWith('--'));
 if (!file) {
   console.error('Användning: node tools/validate-quiz.mjs quizzes/<id>.json');
   process.exit(2);
@@ -58,6 +62,7 @@ const perChapter = new Map([...chapterIds].map((id) => [id, 0]));
 const positionCount = {};
 let longestIsCorrect = 0;
 let longestComparable = 0;
+const longestList = [];
 const BANNED = [/alla ovanstående/i, /inget av ovanstående/i, /alla alternativ/i, /båda ovan/i];
 
 questions.forEach((q, i) => {
@@ -100,7 +105,11 @@ questions.forEach((q, i) => {
   const max = Math.max(...lens);
   if (lens.filter((l) => l === max).length === 1) {
     longestComparable += 1;
-    if (lens[q.answer] === max) longestIsCorrect += 1;
+    if (lens[q.answer] === max) {
+      longestIsCorrect += 1;
+      const runnerUp = Math.max(...lens.filter((_, k) => k !== q.answer));
+      longestList.push({ id: q.id, margin: max - runnerUp, text: q.options[q.answer] });
+    }
   }
   const others = lens.filter((_, k) => k !== q.answer);
   const avgOthers = others.reduce((a, b) => a + b, 0) / others.length;
@@ -135,6 +144,12 @@ console.log(`\n${quiz.title || file}  (${questions.length} frågor, ${chapters.l
 const titleOf = new Map(chapters.map((c) => [c.id, c.title]));
 for (const [id, n] of perChapter) console.log(`  ${String(n).padStart(4)}  ${titleOf.get(id)}`);
 console.log(`\n  Rätt svar längst: ${Math.round(longestShare * 100)} % (${longestIsCorrect}/${longestComparable})`);
+if (listLongest && longestList.length) {
+  console.log('\n  Rätt svar längst (störst marginal först):');
+  for (const r of longestList.sort((a, b) => b.margin - a.margin)) {
+    console.log(`    +${String(r.margin).padStart(2)}  ${r.id}  ${r.text}`);
+  }
+}
 if (Object.keys(positionCount).length) {
   console.log(`  Rätt position bland ej blandade frågor: ${JSON.stringify(positionCount)}`);
 }

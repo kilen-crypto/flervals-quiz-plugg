@@ -17,14 +17,14 @@ index.html                 app-skal
 assets/app.js              quizmotorn (generell)
 assets/styles.css          utseende, mobil först, ljust och mörkt läge
 quizzes/index.json         register över quizen
-quizzes/<id>.json          ett quiz (format: skill-utkast/references/quiz-format.md)
+quizzes/<id>.json          ett quiz (format: skill/flervalsquiz/references/quiz-format.md)
 tools/validate-quiz.mjs    kvalitetskontroll av ett quiz
-skill-utkast/              förberedelse för en skill som skapar nya quiz
+skill/flervalsquiz/        skill för Claude Code som gör nya quiz av underlag
 ```
 
 ## Lägga till ett quiz
 1. Skapa `quizzes/<id>.json` enligt formatet.
-2. Kör `node tools/validate-quiz.mjs quizzes/<id>.json`.
+2. Kör `node tools/validate-quiz.mjs quizzes/<id>.json --longest`.
 3. Lägg till quizet i `quizzes/index.json`.
 4. Om du har ändrat `assets/`: höj `?v=` i `index.html`.
 
@@ -35,3 +35,9 @@ python3 -m http.server 8765
 Öppna sedan `http://localhost:8765/`.
 
 Källmaterialet (lärarens filer) ligger lokalt och checkas inte in.
+
+## Skillen `flervalsquiz`
+`skill/flervalsquiz/` är en skill för Claude Code. Den gör ett nytt quiz av underlag (PDF, PowerPoint, instuderingsfrågor), validerar det och publicerar det här. Installera den som personlig skill genom att länka in mappen:
+```bash
+mkdir -p ~/.claude/skills && ln -s ~/git/flervals-quiz-plugg/skill/flervalsquiz ~/.claude/skills/flervalsquiz
+```
