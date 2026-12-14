@@ -228,6 +228,16 @@ h2 { font-size: 1.05rem; margin: 28px 0 10px; color: var(--muted); font-weight: 
 .feedback.bad .verdict { color: var(--wrong); }
 .feedback p { margin: 0; }
 .source { margin-top: 8px; font-size: .82rem; color: var(--muted); }
+.background {
+  margin-top: 12px; padding-top: 10px;
+  border-top: 1px solid var(--border, rgba(127,127,127,.25));
+}
+.background .bg-title {
+  font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 4px;
+}
+.background p { margin: 0; font-size: .95rem; line-height: 1.5; }
+.review .background { margin-top: 10px; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

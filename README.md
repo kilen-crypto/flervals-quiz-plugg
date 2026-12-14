@@ -2,9 +2,10 @@
 
 En mobilvänlig webbapp med flervalsfrågor. Den är statisk (HTML, CSS och JS), har inga beroenden och kräver inget byggsteg.
 
-- **Pluggläge:** du ser direkt om svaret är rätt, med förklaring och källa.
+- **Pluggläge:** du ser direkt om svaret är rätt, med förklaring, bakgrund och källa.
 - **Provläge:** resultatet och en genomgång av felen visas på slutet.
 - **Öva på mina fel:** statistiken sparas i webbläsaren (localStorage).
+- **Olika formuleringar:** en fråga kan ha varianter som prövar samma fakta från ett annat håll. Appen växlar mellan dem, så att man lär sig faktan i stället för att känna igen en mening.
 
 ## Quiz
 | Quiz | Länk |

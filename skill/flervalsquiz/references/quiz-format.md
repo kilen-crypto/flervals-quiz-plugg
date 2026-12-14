@@ -22,7 +22,15 @@ Ett quiz är en JSON-fil `quizzes/<id>.json`. Filnamnet måste vara samma som `i
       "options": ["Osmanska riket och Venedig", "England och Nederländerna", "Påven och Frankrike", "Aztekerna och inkariket"],
       "answer": 0,
       "explanation": "Osmanska riket och Venedig hade tullar och monopol …",
-      "source": "Instuderingsfråga 1"
+      "background": "Kryddor, siden och porslin från Asien var mycket värdefulla i Europa …",
+      "source": "Instuderingsfråga 1",
+      "variants": [
+        {
+          "question": "Varför letade Spanien och Portugal efter en sjöväg till Asien?",
+          "options": ["Osmanska riket och Venedig styrde handeln dit", "De ville sprida protestantismen", "Landvägen var stängd av Mongoliet", "De hade ont om guld i Amerika"],
+          "answer": 0
+        }
+      ]
     }
   ]
 }
@@ -54,6 +62,20 @@ Ett quiz är en JSON-fil `quizzes/<id>.json`. Filnamnet måste vara samma som `i
 | `explanation` | nej, men skriv alltid | Visas efter svaret i pluggläge och i genomgången i provläge. |
 | `source` | nej, men skriv alltid | Visas som ”Källa: …”. |
 | `shuffle` | nej | Sätt `false` för att behålla ordningen, t.ex. för en följd av årtal. Då måste rätt svar ligga på olika positioner. |
+| `background` | nej, men skriv gärna | 2–4 meningar sammanhang: varför det hände, vad det ledde till, hur det hänger ihop med resten av kursen. Visas under rubriken ”Bakgrund” efter förklaringen. Gäller alla varianter av frågan. |
+| `variants` | nej, men skriv gärna | Andra formuleringar som prövar **samma fakta**. Varje variant har `question`, `options` och `answer`, och kan ha egen `explanation` och `shuffle`. Källa och bakgrund ärvs från frågan. Se nedan. |
+
+## Varianter
+
+Motorn väljer en formulering varje gång frågan dyker upp: själva frågan eller en av varianterna, och aldrig samma som förra gången om det finns fler. Statistiken gäller frågans `id`, oavsett formulering. Eleven får alltså kunna faktan, inte känna igen en mening.
+
+En bra variant frågar från ett annat håll. Den ska inte bara byta ord:
+- **Vänd på frågan:** ”Vem ledde X?” blir ”Vad är Y känd för?”, och ”När hände X?” blir ”Vad hände år Z?”.
+- **Byt utgångspunkt:** orsak blir följd, och begrepp blir exempel (”Vad kallas det när …?” ↔ ”Vad innebär …?”).
+- **Byt felalternativ**, så att eleven inte kan känna igen rätt svar på vilka alternativ som står bredvid.
+- Rätt svar får gärna vara formulerat på ett annat sätt än i frågan.
+
+Varianten kontrolleras precis som frågan av validatorn: unik frågetext, 3–6 alternativ och längdkontrollen.
 
 ## Registret `quizzes/index.json`
 
@@ -63,7 +85,7 @@ Ett quiz är en JSON-fil `quizzes/<id>.json`. Filnamnet måste vara samma som `i
 
 ## Sparad data i webbläsaren
 Motorn sparar per quiz i `localStorage`:
-- `pluggquiz:<id>:stats` – per fråga: antal gånger sedd, antal rätt och om senaste svaret var rätt
+- `pluggquiz:<id>:stats` – per fråga: antal gånger sedd, antal rätt, om senaste svaret var rätt och vilken formulering som visades senast
 - `pluggquiz:<id>:prefs` – valda avsnitt, antal frågor och läge
 - `pluggquiz:<id>:session` – en pågående omgång, så att den kan fortsättas efter omladdning
 

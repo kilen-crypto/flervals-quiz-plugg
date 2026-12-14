@@ -44,3 +44,25 @@ Det är lättast att undvika felet redan när frågorna skrivs: formulera felalt
 - 1–2 meningar som förklarar **varför**, inte bara upprepar svaret.
 - Ta gärna med den detalj som behövs för provsvaret, t.ex. det fetstilta i lärarens svar.
 - Källan ska vara så exakt att eleven kan slå upp den (frågenummer eller bildnummer).
+
+## Bakgrunden (`background`)
+Eleven vill förstå svaret, inte bara veta det. Bakgrunden är 2–4 meningar som sätter faktan i ett sammanhang:
+- **Varför** hände det, och vad **ledde det till**?
+- Hur hänger det ihop med andra delar av kursen? Ett ”Jämför med …” eller ”Det här blev senare en orsak till …” hjälper minnet.
+- En konkret detalj, en siffra eller ett citat gör det lättare att komma ihåg.
+
+Hämta bakgrunden från underlaget i första hand: lärarens talaranteckningar, de grå fördjupningsrutorna och pluggsvaren har ofta mer än det frågan tar upp. Allmän kunskap går bra om den är säker och passar elevens nivå. Upprepa inte förklaringen. Bakgrunden ska ge något nytt.
+
+## Varianterna (`variants`)
+Om eleven ser samma formulering många gånger lär hon sig känna igen meningen i stället för faktan. Skriv därför 1–2 varianter per fråga som prövar **samma fakta från ett annat håll**:
+
+| Frågan | Bra variant | Dålig variant |
+|---|---|---|
+| Vem ledde den största slavflykten via Underground Railroad? → Harriet Tubman | Vad är Harriet Tubman känd för? → Hon hjälpte slavar att fly norrut | Vilken person ledde den största flykten av slavar via Underground Railroad? (samma fråga med andra ord) |
+| När skrevs självständighetsförklaringen? → 1776 | Vad hände år 1776? → Självständighetsförklaringen skrevs | Vilket år skrevs USA:s självständighetsförklaring? |
+| Vad kallas … ? → begreppet | Vad innebär begreppet … ? → förklaringen | – |
+
+- Byt felalternativ i varianten. Annars känner eleven igen rätt svar på grannarna.
+- ”Vilket stämmer INTE”-frågor kan få en variant där eleven ska hitta det som stämmer.
+- Längdregeln gäller också varianterna, och validatorn räknar med dem.
+- En fråga där det inte går att vända på något vettigt sätt (t.ex. en ren perspektivfråga) får klara sig utan variant.

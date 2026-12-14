@@ -66,6 +66,8 @@ De viktigaste reglerna (detaljer och exempel finns i fragekvalitet.md):
 - **Felalternativen ska vara rimliga och hämtas från samma material:** andra årtal, personer och begrepp i kursen. Då tränar frågan just de förväxlingar som eleven riskerar att göra på provet.
 - **Gör inte rätt svar till det längsta och mest detaljerade.** Det är det vanligaste felet. Håll rätt svar kort och lägg detaljerna i `explanation`.
 - **Förklaring (1–2 meningar) och källa på varje fråga.** Källan ska vara exakt, t.ex. ”Instuderingsfråga 7” eller ”Bild 42”, så att eleven kan slå upp den.
+- **Bakgrund (2–4 meningar) på varje fråga** i fältet `background`: varför det hände, vad det ledde till och hur det hänger ihop med resten. Eleverna vill förstå svaret, inte bara veta det.
+- **1–2 varianter per fråga** i `variants`: samma fakta frågad från ett annat håll, med andra felalternativ. Appen växlar mellan formuleringarna, så eleven lär sig faktan i stället för att känna igen en mening. Detaljer och exempel finns i fragekvalitet.md.
 - Blanda frågetyper: fakta, begrepp, orsak och följd, ”vilket stämmer INTE”, och ämnets egna analysverktyg (t.ex. perspektiv i historia, formler i fysik).
 
 ### 5. Validera och rätta

@@ -83,7 +83,7 @@
   let quiz = null;          // hela quiz-objektet
   let byId = new Map();     // fråge-id -> fråga
   let chapterById = new Map();
-  let stats = {};           // fråge-id -> { seen, correct, last }
+  let stats = {};           // fråge-id -> { seen, correct, last, lastVariant }
   let prefs = null;         // { chapters: [...], count, mode }
   let session = null;       // pågående omgång
 
@@ -108,13 +108,57 @@
   const saveStats = () => store.set(quiz.id, 'stats', stats);
   const saveSession = () => (session ? store.set(quiz.id, 'session', session) : store.remove(quiz.id, 'session'));
 
-  function recordAnswer(q, isCorrect) {
+  function recordAnswer(q, isCorrect, variant = 0) {
     const s = stats[q.id] || { seen: 0, correct: 0, last: null };
     s.seen += 1;
     if (isCorrect) s.correct += 1;
     s.last = isCorrect;
+    s.lastVariant = variant;
     stats[q.id] = s;
     saveStats();
+  }
+
+  /*
+   * En fråga kan ha flera formuleringar av samma fakta (`variants`). Variant 0 är
+   * själva frågan. Statistiken gäller frågans id, oavsett vilken formulering som visades,
+   * så eleven lär sig faktan i stället för en viss formulering.
+   */
+  const variantCount = (q) => 1 + (Array.isArray(q.variants) ? q.variants.length : 0);
+
+  function view(q, v = 0) {
+    const alt = v > 0 && q.variants && q.variants[v - 1];
+    if (!alt) return q;
+    return {
+      ...q,
+      question: alt.question,
+      options: alt.options,
+      answer: alt.answer,
+      explanation: alt.explanation || q.explanation,
+      shuffle: alt.shuffle === undefined ? q.shuffle : alt.shuffle,
+    };
+  }
+
+  /* Välj en annan formulering än förra gången, om det finns fler. */
+  function pickVariant(q) {
+    const n = variantCount(q);
+    if (n === 1) return 0;
+    const last = stats[q.id] ? stats[q.id].lastVariant : undefined;
+    const choices = [...Array(n).keys()].filter((v) => v !== last);
+    return choices[Math.floor(Math.random() * choices.length)];
+  }
+
+  function itemView(it) {
+    const q = byId.get(it.qid);
+    const v = it.v || 0;
+    const shown = view(q, v);
+    // Skydd om quizet ändrats sedan omgången sparades.
+    return shown.options.length === it.order.length ? shown : view(q, 0);
+  }
+
+  function background(q) {
+    return q.background && el('div', { class: 'background' },
+      el('div', { class: 'bg-title' }, 'Bakgrund'),
+      el('p', null, q.background));
   }
 
   const isMastered = (q) => stats[q.id] && stats[q.id].last === true;
@@ -310,12 +354,12 @@
     session = {
       mode,
       index: 0,
-      items: questions.map((q) => ({
-        qid: q.id,
-        order: q.shuffle === false ? q.options.map((_, i) => i) : shuffle(q.options.map((_, i) => i)),
-        picked: null,
-        locked: false,
-      })),
+      items: questions.map((q) => {
+        const v = pickVariant(q);
+        const shown = view(q, v);
+        const idx = shown.options.map((_, i) => i);
+        return { qid: q.id, v, order: shown.shuffle === false ? idx : shuffle(idx), picked: null, locked: false };
+      }),
     };
     saveSession();
     renderQuestion();
@@ -330,7 +374,7 @@
 
   function renderQuestion() {
     const item = session.items[session.index];
-    const q = byId.get(item.qid);
+    const q = itemView(item);
     const total = session.items.length;
     const plugg = session.mode === 'plugg';
     const answered = item.locked;
@@ -340,7 +384,7 @@
       item.picked = origIdx;
       if (plugg) {
         item.locked = true;
-        recordAnswer(q, origIdx === q.answer);
+        recordAnswer(q, origIdx === q.answer, item.v || 0);
       }
       saveSession();
       renderQuestion();
@@ -376,6 +420,7 @@
       feedback = el('div', { class: `feedback ${ok ? 'good' : 'bad'}`, role: 'status' },
         el('div', { class: 'verdict' }, ok ? 'Rätt!' : `Fel – rätt svar: ${q.options[q.answer]}`),
         q.explanation && el('p', null, q.explanation),
+        background(q),
         q.source && el('div', { class: 'source' }, `Källa: ${q.source}`));
     }
 
@@ -405,7 +450,7 @@
       if (item.picked === null) return;
       if (!item.locked) {
         item.locked = true;
-        recordAnswer(byId.get(item.qid), item.picked === byId.get(item.qid).answer);
+        recordAnswer(byId.get(item.qid), item.picked === itemView(item).answer, item.v || 0);
       }
     } else if (!item.locked) {
       return;
@@ -425,7 +470,7 @@
   // ---------- Resultat ----------
 
   function renderResults(done) {
-    const rows = done.items.map((it) => ({ q: byId.get(it.qid), picked: it.picked }));
+    const rows = done.items.map((it) => ({ q: itemView(it), picked: it.picked }));
     const right = rows.filter((r) => r.picked === r.q.answer);
     const wrong = rows.filter((r) => r.picked !== r.q.answer);
     const p = pct(right.length, rows.length);
@@ -459,11 +504,12 @@
           el('p', { class: 'yours' }, `Ditt svar: ${q.options[picked]}`),
           el('p', { class: 'right' }, `Rätt svar: ${q.options[q.answer]}`),
           q.explanation && el('p', { class: 'expl' }, q.explanation),
+          background(q),
           q.source && el('div', { class: 'source' }, `Källa: ${q.source}`)))),
       el('div', { class: 'action-bar' }, el('div', { class: 'inner' },
         wrong.length > 0 && el('button', {
           class: 'btn primary', type: 'button',
-          onclick: () => startSession(shuffle(wrong.map((r) => r.q)), 'plugg'),
+          onclick: () => startSession(shuffle(wrong.map((r) => byId.get(r.q.id))), 'plugg'),
         }, `Öva på felen igen (${wrong.length})`),
         el('button', { class: wrong.length ? 'btn secondary' : 'btn primary', type: 'button', onclick: renderHome }, 'Till start'))),
     );

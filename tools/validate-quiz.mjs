@@ -5,6 +5,7 @@
  * Avslutar med kod 1 om det finns fel (varningar stoppar inte).
  * --longest listar frågorna där rätt svar är det längsta alternativet,
  *           sorterade efter hur mycket längre det är – de ska skrivas om först.
+ * Varianter (`variants`) kontrolleras på samma sätt som själva frågan.
  */
 import { readFileSync, existsSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
@@ -64,21 +65,17 @@ let longestIsCorrect = 0;
 let longestComparable = 0;
 const longestList = [];
 const BANNED = [/alla ovanstående/i, /inget av ovanstående/i, /alla alternativ/i, /båda ovan/i];
+const VARIANT_FIELDS = new Set(['question', 'options', 'answer', 'explanation', 'shuffle']);
+let withVariants = 0;
+let withBackground = 0;
 
-questions.forEach((q, i) => {
-  const where = `Fråga ${q && q.id ? q.id : `#${i + 1}`}`;
-  if (!isStr(q.id)) err(`${where}: saknar id.`);
-  else if (qIds.has(q.id)) err(`${where}: id förekommer flera gånger.`);
-  else qIds.add(q.id);
-
-  if (!chapterIds.has(q.chapter)) err(`${where}: avsnittet "${q.chapter}" finns inte i "chapters".`);
-  else perChapter.set(q.chapter, perChapter.get(q.chapter) + 1);
-
+/* Kontrollerar en frågeformulering: frågan själv eller en av dess varianter. */
+function checkItem(where, q, label) {
   if (!isStr(q.question)) err(`${where}: frågetext saknas.`);
   else {
     const t = norm(q.question);
     if (qTexts.has(t)) err(`${where}: samma frågetext som ${qTexts.get(t)}.`);
-    else qTexts.set(t, q.id);
+    else qTexts.set(t, label);
   }
 
   if (!Array.isArray(q.options) || q.options.length < 3 || q.options.length > 6) {
@@ -95,9 +92,6 @@ questions.forEach((q, i) => {
     err(`${where}: "answer" måste vara ett index mellan 0 och ${q.options.length - 1}.`);
     return;
   }
-
-  if (!isStr(q.explanation)) warn(`${where}: saknar förklaring.`);
-  if (!isStr(q.source)) warn(`${where}: saknar källa.`);
   if (q.shuffle !== undefined && typeof q.shuffle !== 'boolean') err(`${where}: "shuffle" måste vara true eller false.`);
 
   // Rätt svar ska inte systematiskt vara det längsta alternativet.
@@ -108,7 +102,7 @@ questions.forEach((q, i) => {
     if (lens[q.answer] === max) {
       longestIsCorrect += 1;
       const runnerUp = Math.max(...lens.filter((_, k) => k !== q.answer));
-      longestList.push({ id: q.id, margin: max - runnerUp, text: q.options[q.answer] });
+      longestList.push({ id: label, margin: max - runnerUp, text: q.options[q.answer] });
     }
   }
   const others = lens.filter((_, k) => k !== q.answer);
@@ -116,8 +110,38 @@ questions.forEach((q, i) => {
   if (lens[q.answer] > 2 * avgOthers && lens[q.answer] - avgOthers > 25) {
     warn(`${where}: rätt svar är mycket längre än felalternativen – det avslöjar svaret.`);
   }
-
   if (q.shuffle === false) positionCount[q.answer] = (positionCount[q.answer] || 0) + 1;
+}
+
+questions.forEach((q, i) => {
+  const where = `Fråga ${q && q.id ? q.id : `#${i + 1}`}`;
+  if (!isStr(q.id)) err(`${where}: saknar id.`);
+  else if (qIds.has(q.id)) err(`${where}: id förekommer flera gånger.`);
+  else qIds.add(q.id);
+
+  if (!chapterIds.has(q.chapter)) err(`${where}: avsnittet "${q.chapter}" finns inte i "chapters".`);
+  else perChapter.set(q.chapter, perChapter.get(q.chapter) + 1);
+
+  checkItem(where, q, q.id);
+  if (!isStr(q.explanation)) warn(`${where}: saknar förklaring.`);
+  if (!isStr(q.source)) warn(`${where}: saknar källa.`);
+  if (q.background !== undefined && !isStr(q.background)) err(`${where}: "background" måste vara en text.`);
+  if (isStr(q.background)) withBackground += 1;
+
+  if (q.variants !== undefined) {
+    if (!Array.isArray(q.variants)) err(`${where}: "variants" måste vara en lista.`);
+    else {
+      if (q.variants.length) withVariants += 1;
+      q.variants.forEach((v, k) => {
+        const vw = `${where}, variant ${k + 1}`;
+        if (!v || typeof v !== 'object') { err(`${vw}: måste vara ett objekt.`); return; }
+        for (const f of Object.keys(v)) if (!VARIANT_FIELDS.has(f)) err(`${vw}: okänt fält "${f}" (tillåtna: ${[...VARIANT_FIELDS].join(', ')}).`);
+        if (v.explanation !== undefined && !isStr(v.explanation)) err(`${vw}: "explanation" måste vara en text.`);
+        checkItem(vw, v, `${q.id}/v${k + 1}`);
+      });
+    }
+  }
+
 });
 
 const longestShare = longestComparable ? longestIsCorrect / longestComparable : 0;
@@ -143,7 +167,8 @@ if (existsSync(registryPath) && isStr(quiz.id)) {
 console.log(`\n${quiz.title || file}  (${questions.length} frågor, ${chapters.length} avsnitt)\n`);
 const titleOf = new Map(chapters.map((c) => [c.id, c.title]));
 for (const [id, n] of perChapter) console.log(`  ${String(n).padStart(4)}  ${titleOf.get(id)}`);
-console.log(`\n  Rätt svar längst: ${Math.round(longestShare * 100)} % (${longestIsCorrect}/${longestComparable})`);
+console.log(`\n  Med varianter: ${withVariants} av ${questions.length} · med bakgrund: ${withBackground} av ${questions.length}`);
+console.log(`  Rätt svar längst: ${Math.round(longestShare * 100)} % (${longestIsCorrect}/${longestComparable}, varianter inräknade)`);
 if (listLongest && longestList.length) {
   console.log('\n  Rätt svar längst (störst marginal först):');
   for (const r of longestList.sort((a, b) => b.margin - a.margin)) {
